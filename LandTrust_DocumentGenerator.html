@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Land Trust Document Generator — RenewEQ</title>
+<style>
+  :root {
+    --terra: #C1603A;
+    --terra-light: #F2E8E3;
+    --terra-dark: #8B3E22;
+    --charcoal: #2C2C2A;
+    --charcoal-mid: #5F5E5A;
+    --charcoal-light: #D3D1C7;
+    --offwhite: #FAF8F5;
+    --white: #FFFFFF;
+    --border: #E2DDD6;
+    --success: #2D7A4F;
+    --success-bg: #EAF5EE;
+    --warn-bg: #FFF8EC;
+    --warn: #8A5A00;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 2px 12px rgba(44,44,42,0.10);
+    --shadow-sm: 0 1px 4px rgba(44,44,42,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--offwhite);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  .page-header {
+    background: var(--charcoal);
+    color: var(--white);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--terra);
+  }
+
+  .logo-area h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    font-family: 'Georgia', serif;
+  }
+
+  .logo-area p {
+    font-size: 12px;
+    color: var(--charcoal-light);
+    font-family: Arial, sans-serif;
+    margin-top: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    background: var(--terra);
+    color: var(--white);
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* LEFT PANEL — FORM */
+  .form-panel {
+    position: sticky;
+    top: 24px;
+  }
+
+  .panel-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .panel-header {
+    background: var(--charcoal);
+    color: var(--white);
+    padding: 12px 18px;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-header svg { flex-shrink: 0; }
+
+  .panel-body { padding: 18px; }
+
+  .form-group {
+    margin-bottom: 13px;
+  }
+
+  .form-group:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  textarea,
+  input[type="password"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal);
+    background: var(--offwhite);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--terra);
+    background: var(--white);
+  }
+
+  textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+
+  .doc-checks { display: flex; flex-direction: column; gap: 8px; }
+
+  .doc-check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--offwhite);
+    user-select: none;
+  }
+
+  .doc-check-item:hover { border-color: var(--terra); background: var(--terra-light); }
+
+  .doc-check-item.active {
+    border-color: var(--terra);
+    background: var(--terra-light);
+  }
+
+  .doc-check-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--terra);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .doc-check-label {
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal);
+    line-height: 1.3;
+  }
+
+  .doc-check-item.active .doc-check-label { color: var(--terra-dark); font-weight: 600; }
+
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: var(--terra);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-generate:hover { background: var(--terra-dark); }
+  .btn-generate:active { transform: scale(0.99); }
+  .btn-generate:disabled { background: var(--charcoal-light); cursor: not-allowed; transform: none; }
+
+  .api-note {
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal-mid);
+    text-align: center;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  /* RIGHT PANEL — OUTPUT */
+  .output-panel { }
+
+  .output-placeholder {
+    background: var(--white);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 60px 40px;
+    text-align: center;
+    color: var(--charcoal-mid);
+    font-family: Arial, sans-serif;
+  }
+
+  .output-placeholder svg { opacity: 0.3; margin-bottom: 16px; }
+  .output-placeholder h3 { font-size: 16px; margin-bottom: 8px; color: var(--charcoal); }
+  .output-placeholder p { font-size: 13px; line-height: 1.6; }
+
+  .doc-output-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .doc-output-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .doc-output-header {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--offwhite);
+  }
+
+  .doc-output-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+
+  .doc-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--terra-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .status-pending { background: var(--offwhite); color: var(--charcoal-mid); border: 1px solid var(--border); }
+  .status-working { background: var(--warn-bg); color: var(--warn); border: 1px solid #F5D88A; }
+  .status-done { background: var(--success-bg); color: var(--success); border: 1px solid #9FDDB9; }
+  .status-error { background: #FEF0F0; color: #A32D2D; border: 1px solid #F5BBBB; }
+
+  .spinner-sm {
+    width: 11px; height: 11px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .doc-text-area {
+    padding: 18px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--charcoal);
+    white-space: pre-wrap;
+    max-height: 320px;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  .doc-actions {
+    padding: 12px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--offwhite);
+    color: var(--charcoal);
+    text-decoration: none;
+  }
+
+  .btn-action:hover { background: var(--white); border-color: var(--charcoal-light); }
+  .btn-action.primary { background: var(--terra); color: var(--white); border-color: var(--terra); }
+  .btn-action.primary:hover { background: var(--terra-dark); border-color: var(--terra-dark); }
+  .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .download-all-bar {
+    background: var(--charcoal);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .download-all-bar.visible { display: flex; }
+
+  .download-all-bar span {
+    color: var(--white);
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+  }
+
+  .packet-info {
+    background: var(--terra-light);
+    border: 1px solid var(--terra);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    color: var(--terra-dark);
+    margin-bottom: 16px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .packet-info.visible { display: block; }
+
+  .api-key-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .api-key-row input { flex: 1; }
+
+  .btn-toggle-key {
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--offwhite);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal-mid);
+    white-space: nowrap;
+  }
+
+  .btn-toggle-key:hover { background: var(--white); }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  .char-count {
+    font-size: 10px;
+    font-family: Arial, sans-serif;
+    color: var(--charcoal-mid);
+    text-align: right;
+    margin-top: 3px;
+  }
+
+  @media (max-width: 780px) {
+    .main { grid-template-columns: 1fr; }
+    .form-panel { position: static; }
+    .page-header { padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="logo-area">
+    <h1>RenewEQ Land Trust Generator</h1>
+    <p>Five-document closing packet</p>
+  </div>
+  <div class="header-badge">ClaimThisHome.com</div>
+</header>
+
+<div class="main">
+
+  <!-- LEFT: FORM PANEL -->
+  <div class="form-panel">
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        API Key
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="apiKey">Anthropic API Key</label>
+          <div class="api-key-row">
+            <input type="password" id="apiKey" placeholder="sk-ant-...">
+            <button class="btn-toggle-key" onclick="toggleKey()">Show</button>
+          </div>
+        </div>
+        <p class="api-note">Key stays in your browser only. Never sent anywhere except api.anthropic.com.</p>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Trust Details
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="trustDate">Trust Date</label>
+          <input type="date" id="trustDate">
+        </div>
+        <div class="form-group">
+          <label for="trustName">Trust Name</label>
+          <input type="text" id="trustName" placeholder="e.g., 123 Oak Avenue Land Trust">
+        </div>
+        <div class="form-group">
+          <label for="trustee">Trustee (Full Legal Name)</label>
+          <input type="text" id="trustee" placeholder="Full legal name(s) of trustee">
+        </div>
+        <div class="form-group">
+          <label for="beneficiary">Beneficiary (Full Legal Name)</label>
+          <input type="text" id="beneficiary" placeholder="Full legal name(s) of beneficiary">
+        </div>
+        <div class="form-group">
+          <label for="state">State</label>
+          <input type="text" id="state" placeholder="e.g., Florida" value="Florida">
+        </div>
+        <div class="form-group">
+          <label for="county">County</label>
+          <input type="text" id="county" placeholder="e.g., Manatee County">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Property Details
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="propAddress">Property Address</label>
+          <input type="text" id="propAddress" placeholder="123 Main Street, City, FL 00000">
+        </div>
+        <div class="form-group">
+          <label for="propPIN">Tax Parcel / PIN</label>
+          <input type="text" id="propPIN" placeholder="e.g., 11793.1065/9">
+        </div>
+        <div class="form-group">
+          <label for="propLegal">Legal Description</label>
+          <textarea id="propLegal" placeholder="Lot, Block, Subdivision, Plat reference, etc."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="grantorName">Grantor Name (Deed)</label>
+          <input type="text" id="grantorName" placeholder="Name of person conveying to trust">
+        </div>
+        <div class="form-group">
+          <label for="consideration">Consideration (Deed)</label>
+          <input type="text" id="consideration" value="One Dollar ($1.00) and other good and valuable consideration">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Documents to Generate
+      </div>
+      <div class="panel-body">
+        <div class="doc-checks" id="docChecks">
+          <label class="doc-check-item active">
+            <input type="checkbox" checked data-key="deed"> 
+            <span class="doc-check-label">Special Warranty Deed</span>
+          </label>
+          <label class="doc-check-item active">
+            <input type="checkbox" checked data-key="deedtotrust"> 
+            <span class="doc-check-label">Deed to Trustee</span>
+          </label>
+          <label class="doc-check-item active">
+            <input type="checkbox" checked data-key="trust"> 
+            <span class="doc-check-label">Trust Agreement</span>
+          </label>
+          <label class="doc-check-item active">
+            <input type="checkbox" checked data-key="appt"> 
+            <span class="doc-check-label">Appointment of Trustee</span>
+          </label>
+          <label class="doc-check-item active">
+            <input type="checkbox" checked data-key="cert"> 
+            <span class="doc-check-label">Certification of Trust</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="btnGenerate" onclick="generateAll()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Generate Full Packet
+    </button>
+    <p class="api-note" style="margin-top:10px">Generates all selected documents simultaneously via Claude AI</p>
+
+  </div>
+
+  <!-- RIGHT: OUTPUT PANEL -->
+  <div class="output-panel">
+
+    <div class="packet-info" id="packetInfo"></div>
+    <div class="download-all-bar" id="downloadAllBar">
+      <span>&#10003; All documents ready</span>
+      <button class="btn-action primary" onclick="downloadAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download All (.txt)
+      </button>
+    </div>
+
+    <div id="outputPlaceholder" class="output-placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <h3>Your documents will appear here</h3>
+      <p>Fill in the property details on the left and click Generate Full Packet. All five documents will be drafted by AI simultaneously.</p>
+    </div>
+
+    <div class="doc-output-list" id="docOutputList"></div>
+
+  </div>
+</div>
+
+<script>
+const DOC_DEFS = {
+  deed: {
+    label: 'Special Warranty Deed',
+    icon: '&#9632;',
+    buildPrompt: (d) => `You are drafting a Special Warranty Deed for a real estate transaction. Use the following information to produce a complete, professional document ready for execution.
+
+GRANTOR: ${d.grantorName || d.trustee}
+GRANTEE: ${d.trustName} (Land Trust)
+CONSIDERATION: ${d.consideration}
+PROPERTY ADDRESS: ${d.propAddress}
+COUNTY: ${d.county}
+STATE: ${d.state}
+TAX PARCEL NUMBER: ${d.propPIN}
+LEGAL DESCRIPTION: ${d.propLegal}
+TRUSTEE: ${d.trustee}
+DATE: ${d.trustDate}
+
+Draft the complete Special Warranty Deed. Include: recording header block (WHEN RECORDED RETURN TO with trust name and address placeholder), grantor/grantee recitals with full consideration language, the legal description, subject-to clause (existing taxes, assessments, liens, encumbrances, covenants, conditions, restrictions, rights of way and easements of record), Covenant Against Encumbrances, Covenant of Warranty, homestead release/waiver clause for the state of ${d.state}, tax parcel identification, grantor signature lines with date blanks, and a full notary acknowledgment block with state and county blanks, notary name line, signature line, title/rank line, and commission expiration. Format professionally with proper paragraph breaks. Output only the document text.`
+  },
+  deedtotrust: {
+    label: 'Deed to Trustee',
+    icon: '&#9632;',
+    buildPrompt: (d) => `You are drafting a Deed to Trustee for a land trust in ${d.state}. Use the following information to produce a complete, professional document.
+
+TRUST NAME: ${d.trustName}
+TRUST DATE: ${d.trustDate}
+TRUSTEE: ${d.trustee}
+BENEFICIARY: ${d.beneficiary}
+PROPERTY ADDRESS: ${d.propAddress}
+COUNTY: ${d.county}
+STATE: ${d.state}
+TAX PARCEL NUMBER: ${d.propPIN}
+LEGAL DESCRIPTION: ${d.propLegal}
+
+Draft the complete Deed to Trustee. Include: recording header, grantor/grantee recitals (grantor conveys to trustee solely as trustee and not individually), full consideration language, the complete legal description, trustee powers clause (trustee holds bare legal title only; all beneficial interest remains with beneficiary; trustee has no personal liability), subject-to clause, tax parcel number, grantor signature lines with date, and notary acknowledgment block for ${d.state}. Output only the document text.`
+  },
+  trust: {
+    label: 'Trust Agreement',
+    icon: '&#9632;',
+    buildPrompt: (d) => `You are drafting a Land Trust Agreement for use in ${d.state}. Use the following information to produce a complete, professional document.
+
+TRUST NAME: ${d.trustName}
+TRUST DATE: ${d.trustDate}
+TRUSTEE: ${d.trustee}
+BENEFICIARY: ${d.beneficiary}
+PROPERTY ADDRESS: ${d.propAddress}
+COUNTY: ${d.county}
+STATE: ${d.state}
+TAX PARCEL NUMBER: ${d.propPIN}
+LEGAL DESCRIPTION: ${d.propLegal}
+
+Draft the complete Land Trust Agreement. Include numbered sections: (1) Creation of Trust and identification of the trust property, (2) Trustee — name, duties, bare legal title only, no personal liability, trustee acts solely on written direction of beneficiary, (3) Beneficiary — full beneficial interest, all rights to possession/income/proceeds, right to direct trustee in writing, (4) Trustee Powers — powers with respect to real property including conveying, encumbering, leasing, and managing, subject to beneficiary direction, (5) No Personal Liability of Trustee — trustee not liable for trust obligations except from trust assets, (6) Assignment of Beneficial Interest — beneficiary may assign interest without triggering title transfer, (7) Duration and Termination — trust terminates on written direction of beneficiary or sale of property, (8) Amendment — trust may be amended by written agreement of trustee and beneficiary, (9) Governing Law — ${d.state}, (10) Entire Agreement. End with signature and acknowledgment blocks for both trustee and beneficiary. Output only the document text.`
+  },
+  appt: {
+    label: 'Appointment of Trustee',
+    icon: '&#9632;',
+    buildPrompt: (d) => `You are drafting an Appointment of Trustee document for a land trust in ${d.state}. Use the following information to produce a complete, professional document.
+
+TRUST NAME: ${d.trustName}
+TRUST DATE: ${d.trustDate}
+TRUSTEE: ${d.trustee}
+BENEFICIARY: ${d.beneficiary}
+PROPERTY ADDRESS: ${d.propAddress}
+COUNTY: ${d.county}
+STATE: ${d.state}
+TAX PARCEL NUMBER: ${d.propPIN}
+LEGAL DESCRIPTION: ${d.propLegal}
+
+Draft the complete Appointment of Trustee. Include: recital of trust and its date, formal appointment of trustee by beneficiary with trustee named in full, trustee's written acceptance of appointment, description of the trust property (address, PIN, legal description), clear statement that trustee holds only bare legal title and shall act solely on written direction of beneficiary, statement that trustee is not personally liable for any trust obligation, effective date of appointment, signature blocks for both the beneficiary (as appointing party) and the trustee (acceptance), each with date lines and notary acknowledgment blocks. Output only the document text.`
+  },
+  cert: {
+    label: 'Certification of Trust',
+    icon: '&#9632;',
+    buildPrompt: (d) => `You are drafting a Certification of Trust (also called a Certificate of Trust or Certification of Living Trust) for a land trust in ${d.state}. This document is used by third parties such as title companies and lenders. Use the following information.
+
+TRUST NAME: ${d.trustName}
+TRUST DATE: ${d.trustDate}
+TRUSTEE: ${d.trustee}
+BENEFICIARY: ${d.beneficiary}
+PROPERTY ADDRESS: ${d.propAddress}
+COUNTY: ${d.county}
+STATE: ${d.state}
+TAX PARCEL NUMBER: ${d.propPIN}
+LEGAL DESCRIPTION: ${d.propLegal}
+
+Draft the complete Certification of Trust. Include: trust existence and date of creation, trustee's full name and authority to act on behalf of trust, confirmation that the trust has not been revoked, modified, or terminated as of the certification date, trustee powers with respect to real property transactions (acquire, sell, convey, encumber, lease, and manage real property), identification of the trust property (address, PIN, legal description), statement that the complete trust agreement is in full force and effect and a copy is available upon request, trustee certification under penalty of perjury that the representations herein are true and correct, trustee signature block with date, and a notary acknowledgment block. This document should be concise, authoritative, and suitable for recording or delivery to a title company. Output only the document text.`
+  }
+};
+
+const generated = {};
+
+function toggleKey() {
+  const inp = document.getElementById('apiKey');
+  const btn = event.currentTarget;
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+  else { inp.type = 'password'; btn.textContent = 'Show'; }
+}
+
+document.querySelectorAll('.doc-check-item').forEach(item => {
+  const cb = item.querySelector('input');
+  cb.addEventListener('change', () => item.classList.toggle('active', cb.checked));
+});
+
+function getFormData() {
+  const raw = document.getElementById('trustDate').value;
+  let formatted = raw;
+  if (raw) {
+    const [y, m, d] = raw.split('-');
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    formatted = `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+  }
+  return {
+    trustDate: formatted || '[DATE]',
+    trustName: document.getElementById('trustName').value.trim() || '[TRUST NAME]',
+    trustee: document.getElementById('trustee').value.trim() || '[TRUSTEE]',
+    beneficiary: document.getElementById('beneficiary').value.trim() || '[BENEFICIARY]',
+    state: document.getElementById('state').value.trim() || 'Florida',
+    county: document.getElementById('county').value.trim() || '[COUNTY]',
+    propAddress: document.getElementById('propAddress').value.trim() || '[PROPERTY ADDRESS]',
+    propPIN: document.getElementById('propPIN').value.trim() || '[PIN]',
+    propLegal: document.getElementById('propLegal').value.trim() || '[LEGAL DESCRIPTION]',
+    grantorName: document.getElementById('grantorName').value.trim(),
+    consideration: document.getElementById('consideration').value.trim() || 'One Dollar ($1.00) and other good and valuable consideration',
+  };
+}
+
+async function callClaude(prompt, apiKey) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-6',
+      max_tokens: 2000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  return (data.content || []).map(b => b.text || '').join('');
+}
+
+function makeDocCard(key, def) {
+  const card = document.createElement('div');
+  card.className = 'doc-output-card';
+  card.id = `card-${key}`;
+  card.innerHTML = `
+    <div class="doc-output-header">
+      <div class="doc-output-title">
+        <div class="doc-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C1603A" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        ${def.label}
+      </div>
+      <span class="status-pill status-working" id="status-${key}">
+        <span class="spinner-sm"></span> Drafting...
+      </span>
+    </div>
+    <div class="doc-text-area" id="text-${key}">Generating document content...</div>
+    <div class="doc-actions" id="actions-${key}">
+      <button class="btn-action" disabled id="dl-${key}" onclick="downloadDoc('${key}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download .txt
+      </button>
+      <button class="btn-action" onclick="copyDoc('${key}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy
+      </button>
+    </div>
+  `;
+  return card;
+}
+
+async function generateAll() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key.'); return; }
+
+  const selected = Array.from(document.querySelectorAll('.doc-check-item input:checked')).map(cb => cb.dataset.key);
+  if (!selected.length) { alert('Please select at least one document.'); return; }
+
+  const d = getFormData();
+  const btn = document.getElementById('btnGenerate');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-sm" style="border-color:rgba(255,255,255,0.4);border-top-color:#fff"></span> Generating...`;
+
+  document.getElementById('outputPlaceholder').style.display = 'none';
+  const list = document.getElementById('docOutputList');
+  list.innerHTML = '';
+  document.getElementById('downloadAllBar').classList.remove('visible');
+  document.getElementById('packetInfo').classList.remove('visible');
+
+  const cards = {};
+  selected.forEach(key => {
+    const card = makeDocCard(key, DOC_DEFS[key]);
+    list.appendChild(card);
+    cards[key] = card;
+  });
+
+  const promises = selected.map(async key => {
+    const def = DOC_DEFS[key];
+    const textEl = document.getElementById(`text-${key}`);
+    const statusEl = document.getElementById(`status-${key}`);
+    const dlBtn = document.getElementById(`dl-${key}`);
+    try {
+      const text = await callClaude(def.buildPrompt(d), apiKey);
+      generated[key] = { label: def.label, text };
+      textEl.textContent = text;
+      statusEl.className = 'status-pill status-done';
+      statusEl.innerHTML = '&#10003; Ready';
+      dlBtn.disabled = false;
+    } catch(e) {
+      textEl.textContent = `Error: ${e.message}`;
+      statusEl.className = 'status-pill status-error';
+      statusEl.innerHTML = '&#9888; Error';
+    }
+  });
+
+  await Promise.all(promises);
+
+  const allDone = Object.keys(generated).length === selected.length;
+  if (allDone) {
+    const trustShort = d.trustName || 'Land Trust';
+    document.getElementById('packetInfo').textContent = `${selected.length} document${selected.length > 1 ? 's' : ''} generated for ${trustShort} — ${d.propAddress}`;
+    document.getElementById('packetInfo').classList.add('visible');
+    document.getElementById('downloadAllBar').classList.add('visible');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg> Regenerate`;
+}
+
+function downloadDoc(key) {
+  const rec = generated[key];
+  if (!rec) return;
+  const fname = rec.label.replace(/\s+/g, '_') + '.txt';
+  const blob = new Blob([rec.text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = fname; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyDoc(key) {
+  const rec = generated[key];
+  if (!rec) return;
+  navigator.clipboard.writeText(rec.text).then(() => {
+    const btn = event.currentTarget;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '&#10003; Copied';
+    setTimeout(() => btn.innerHTML = orig, 1800);
+  });
+}
+
+function downloadAll() {
+  const keys = Object.keys(generated);
+  if (!keys.length) return;
+  let combined = '';
+  keys.forEach((k, i) => {
+    if (i > 0) combined += '\n\n' + '='.repeat(70) + '\n\n';
+    combined += `DOCUMENT ${i+1}: ${generated[k].label.toUpperCase()}\n`;
+    combined += '='.repeat(70) + '\n\n';
+    combined += generated[k].text;
+  });
+  const trustName = (document.getElementById('trustName').value.trim() || 'LandTrust').replace(/\s+/g,'_');
+  const blob = new Blob([combined], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${trustName}_Full_Packet.txt`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Set today as default date
+document.getElementById('trustDate').valueAsDate = new Date();
+</script>
+</body>
+</html>
